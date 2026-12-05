@@ -23,18 +23,11 @@ public class Robot {
     private final ElapsedTime updateTimer = new ElapsedTime();
     private double deltaTime;
 
-    //Auton check
-    boolean isAuton = false;
-
     public Robot(Gamepad gamepad1, Gamepad gamepad2) {
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
 
         inputController = new InputController(gamepad1, gamepad2);
-    }
-
-    public Robot(boolean isAuton) {
-        this.isAuton = isAuton;
     }
 
     /**
@@ -68,62 +61,53 @@ public class Robot {
         deltaTime = updateTimer.seconds();
         updateTimer.reset();
 
-        if(!isAuton)
+        // Read controller inputs
+        InputState input = inputController.Update();
+
+        // ---------------- DRIVE ----------------
+        drive.Update(
+                input.driveForward,
+                input.driveStrafe,
+                input.driveTurn
+        );
+
+        // ---------------- SHOOTER ----------------
+        if (input.shooterOn) {
+            shooter.setMaxSpeed(input.maxShooterSpeed);
+            shooter.spinUp();
+        }
+        else if (input.shooterOff) {
+            shooter.pause();
+        }
+
+        if(input.fire)
         {
-
-            // Read controller inputs
-            InputState input = inputController.Update();
-
-            // ---------------- DRIVE ----------------
-            drive.Update(
-                    input.driveForward,
-                    input.driveStrafe,
-                    input.driveTurn
-            );
-
-            // ---------------- SHOOTER ----------------
-            if (input.shooterOn) {
-                shooter.setMaxSpeed(input.maxShooterSpeed);
-                shooter.spinUp();
-            }
-            else if (input.shooterOff) {
-                shooter.pause();
-            }
-
-            if(input.fire)
-            {
-                shooter.fire();
-            }
-            else
-            {
-                shooter.stopFire();
-            }
-            if(input.intake)
-            {
-                intake.intakerOn();
-            }
-            else
-            {
-                intake.stopintaker();
-            }
-
-            shooter.Update(deltaTime);
-
-            // ---------------- INTAKE ----------------
-            if (input.intakeOn) {
-                intake.start();
-            }
-            else if (input.intakeOff) {
-                intake.stop();
-            }
-
-            intake.Update();
+            shooter.fire();
         }
         else
         {
-            shooter.Update(deltaTime);
+            shooter.stopFire();
+        }
+        if(input.flowerScouper)
+        {
+            intake.intakerOn();
+        }
+        else
+        {
+            intake.stopintaker();
         }
 
+        shooter.Update(deltaTime);
+
+        // ---------------- INTAKE ----------------
+        if (input.intakeOn) {
+            intake.start();
+        }
+        else if (input.intakeOff) {
+            intake.stop();
+        }
+
+        intake.Update();
     }
 
     public double getDeltaTime() {

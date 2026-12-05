@@ -51,11 +51,11 @@ public class InputController {
 
         if(gamepad2.circle)
         {
-            inputs.intake = true;
+            inputs.flowerScouper = true;
         }
         else
         {
-            inputs.intake = false;
+            inputs.flowerScouper = false;
         }
 
         // =========================

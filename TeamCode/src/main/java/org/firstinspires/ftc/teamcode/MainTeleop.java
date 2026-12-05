@@ -28,6 +28,7 @@ public class MainTeleop extends LinearOpMode {
             telemetry.addData("Target RPM", robot.shooter.getTargetRPM());
             telemetry.addData("Measured RPM", robot.shooter.getCurrentRPM());
             telemetry.addData("Shooter state", robot.shooter.getState());
+            telemetry.addData("Flower state: ", robot.intake.FlowerState);
             telemetry.update();
         }
     }

@@ -6,7 +6,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class Intake
 {
     private DcMotor intakeMotor;
-    private final Servo intaker;
+    private final Servo flowerScouper;
+    public boolean FlowerState;
 
     private enum IntakeState
     {
@@ -14,28 +15,32 @@ public class Intake
         RUNNING
     }
 
+    public Intake(DcMotor intakeMotor, Servo intaker)
+    {
+        this.intakeMotor = intakeMotor;
+        intakeMotor.setPower(0);
+        this.flowerScouper = intaker;
+    }
+
     public void intakerOn()
     {
         //TODO tune servo pos
-        intaker.setPosition(1);
+        flowerScouper.setPosition(1);
+        FlowerState = true;
     }
 
     public void stopintaker()
     {
         //TODO tune servo pos
-        intaker.setPosition(0);
+        flowerScouper.setPosition(0);
+        FlowerState = false;
     }
 
     private IntakeState currentState = IntakeState.IDLE;
 
     private double maxSpeed = 1.0;
 
-    public Intake(DcMotor intakeMotor, Servo intaker)
-    {
-        this.intakeMotor = intakeMotor;
-        intakeMotor.setPower(0);
-        this.intaker = intaker;
-    }
+
 
     // Commands
     public void start()

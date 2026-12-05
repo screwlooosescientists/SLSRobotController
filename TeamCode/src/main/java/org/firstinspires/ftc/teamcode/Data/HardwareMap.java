@@ -29,6 +29,7 @@ public class HardwareMap {
 
     // Intake
     public static DcMotor intakeMotor;
+    public static Servo flouwerScouper;
 
 
     /**
@@ -70,5 +71,6 @@ public class HardwareMap {
         // =========================
 
         intakeMotor = hardwareMap.get(DcMotor.class, "IntakeMotor");
+        flouwerScouper = hardwareMap.get(Servo.class, "flouwerServo ");
     }
 }

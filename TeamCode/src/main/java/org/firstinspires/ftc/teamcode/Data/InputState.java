@@ -12,11 +12,12 @@ public class InputState {
     public boolean shooterOff;
     public double maxShooterSpeed;
     public boolean fire;
-    public boolean intake;
+
 
 
     // Intake
     public boolean intakeOn;
     public boolean intakeOff;
+    public boolean flowerScouper;
 
-}
+   }
