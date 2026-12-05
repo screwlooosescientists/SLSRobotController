@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Data;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.SLS_Classes.DcMotorSLS;
@@ -29,6 +30,7 @@ public class HardwareMap {
 
     // Intake
     public static DcMotor intakeMotor;
+    public static NormalizedColorSensor ballDetector;
     public static Servo flouwerScouper;
 
 
@@ -69,8 +71,8 @@ public class HardwareMap {
         // =========================
         // INTAKE
         // =========================
-
         intakeMotor = hardwareMap.get(DcMotor.class, "IntakeMotor");
-        flouwerScouper = hardwareMap.get(Servo.class, "flouwerServo ");
+        ballDetector = hardwareMap.get(NormalizedColorSensor.class, "ballDetector");
+        flouwerScouper = hardwareMap.get(Servo.class, "flouwerServo");
     }
 }

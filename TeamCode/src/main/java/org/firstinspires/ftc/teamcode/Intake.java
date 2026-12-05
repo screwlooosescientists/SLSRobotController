@@ -1,12 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.graphics.Color;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public class Intake
 {
     private DcMotor intakeMotor;
-    private final Servo flowerScouper;
+    private NormalizedColorSensor ballDetector;
+    private  Servo flowerScouper;
     public boolean FlowerState;
 
     private enum IntakeState
@@ -15,11 +20,12 @@ public class Intake
         RUNNING
     }
 
-    public Intake(DcMotor intakeMotor, Servo intaker)
+    public Intake(DcMotor intakeMotor, Servo intaker, NormalizedColorSensor ballDetector)
     {
         this.intakeMotor = intakeMotor;
         intakeMotor.setPower(0);
         this.flowerScouper = intaker;
+        this.ballDetector = ballDetector;
     }
 
     public void intakerOn()
@@ -41,6 +47,38 @@ public class Intake
     private double maxSpeed = 1.0;
 
 
+    public boolean atleastOneBallOwned()
+    {
+        NormalizedRGBA colors = ballDetector.getNormalizedColors();
+
+        // Convert RGB to HSV
+        float[] hsv = new float[3];
+        Color.colorToHSV(colors.toColor(), hsv);
+
+        float hue = hsv[0];
+        float saturation = hsv[1];
+        float value = hsv[2];
+
+        // Check whether the detected colour is yellow
+        return hue >= 60 && hue <= 120 &&
+                saturation >= 0.35f &&
+                value >= 0;
+    }
+
+    public float[] getDetectorHSV()
+    {
+        NormalizedRGBA colors = ballDetector.getNormalizedColors();
+
+        // Convert RGB to HSV
+        float[] hsv = new float[3];
+        Color.colorToHSV(colors.toColor(), hsv);
+
+        float hue = hsv[0];
+        float saturation = hsv[1];
+        float value = hsv[2];
+
+        return new float[]{hue, saturation, value};
+    }
 
     // Commands
     public void start()

@@ -46,7 +46,7 @@ public class Robot {
         );
 
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
-        intake = new Intake(HardwareMap.intakeMotor, HardwareMap.intakerServo);
+        intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
 
         // Start timing after initialization
         updateTimer.reset();

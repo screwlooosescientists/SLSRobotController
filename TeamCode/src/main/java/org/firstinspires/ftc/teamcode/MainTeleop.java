@@ -28,6 +28,14 @@ public class MainTeleop extends LinearOpMode {
             telemetry.addData("Target RPM", robot.shooter.getTargetRPM());
             telemetry.addData("Measured RPM", robot.shooter.getCurrentRPM());
             telemetry.addData("Shooter state", robot.shooter.getState());
+            telemetry.addData("Ball is in possesion: ", robot.intake.atleastOneBallOwned());
+
+            //tune hsv
+            telemetry.addData("HSV Value", "Hue: " + robot.intake.getDetectorHSV()[0] +
+                    " Saturation: " + robot.intake.getDetectorHSV()[1] +
+                    " Value: " + robot.intake.getDetectorHSV()[2]);
+
+
             telemetry.addData("Flower state: ", robot.intake.FlowerState);
             telemetry.update();
         }
