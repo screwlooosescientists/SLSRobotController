@@ -26,7 +26,6 @@ public class HardwareMap {
     // Shooter
     public static DcMotorSLS shooterMotor;
     public static Servo fireServo;
-    public static Servo intakerServo;
 
     // Intake
     public static DcMotor intakeMotor;
@@ -66,7 +65,7 @@ public class HardwareMap {
 
         fireServo = hardwareMap.get(Servo.class,"fire_Shooter");
 
-        intakerServo = hardwareMap.get(Servo.class,"intaker_Servo");
+
 
         // =========================
         // INTAKE
