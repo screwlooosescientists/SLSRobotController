@@ -34,9 +34,9 @@ public class Shooter {
     private static final double kI = 0.000007;
     private static final double kD = 0.0;
 
-    private static final double kS = 0.08;
-    private static final double kV = 0.00040;
-    private static final double kA = 0.0;
+    private static final double kS = 0.08; //static friction
+    private static final double kV = 0.00040; //Velocity compensation
+    private static final double kA = 0.0; //Acceleration compensation
 
 
     public Shooter(DcMotorSLS shooterMotor, Servo fireServo) {
