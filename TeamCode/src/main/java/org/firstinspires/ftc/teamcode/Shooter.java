@@ -16,7 +16,7 @@ public class Shooter {
     private static double targetRPM = 2600;
     private double maxSpeed = 1.0;
 
-    private static final double READY_TOLERANCE_RPM = 50;
+    private static final double READY_TOLERANCE_RPM = 100;
     private static final double READY_STABLE_TIME = 0.2;
 
     private double readyTimer = 0;
