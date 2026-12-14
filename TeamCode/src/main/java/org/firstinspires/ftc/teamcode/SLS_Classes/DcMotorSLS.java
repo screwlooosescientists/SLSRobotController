@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.SLS_Classes;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -79,8 +78,17 @@ public class DcMotorSLS {
     private double velocityIntegral = 0.0;
     private double previousVelocity = 0.0;
 
+    // Final requested velocity, in ticks/s.
     private double targetVelocity = 0.0;
+
+    // Acceleration supplied explicitly in direct mode, in ticks/s^2.
     private double targetAcceleration = 0.0;
+
+    // Optional acceleration-limited reference profile.
+    private double referenceVelocity = 0.0;
+    private double referenceAcceleration = 0.0;
+    private double maxReferenceAcceleration = 0.0;
+    private boolean velocityProfileEnabled = false;
 
     private boolean firstVelocityUpdate = true;
 
@@ -287,7 +295,32 @@ public class DcMotorSLS {
         // REV / FTC SDK encoder velocity in ticks per second
         double currentVelocity = motor.getVelocity();
 
-        double error = targetVelocity - currentVelocity;
+        // In profiled mode, move the controller reference toward the final
+        // target at a bounded acceleration. In direct mode, preserve the
+        // original controller behaviour.
+        double controlVelocity;
+        double controlAcceleration;
+
+        if (velocityProfileEnabled) {
+            double previousReference = referenceVelocity;
+            double difference = targetVelocity - referenceVelocity;
+            double maximumChange = maxReferenceAcceleration * dt;
+            double change = clamp(difference, -maximumChange, maximumChange);
+
+            referenceVelocity += change;
+            referenceAcceleration = (referenceVelocity - previousReference) / dt;
+
+            controlVelocity = referenceVelocity;
+            controlAcceleration = referenceAcceleration;
+        } else {
+            referenceVelocity = targetVelocity;
+            referenceAcceleration = targetAcceleration;
+
+            controlVelocity = targetVelocity;
+            controlAcceleration = targetAcceleration;
+        }
+
+        double error = controlVelocity - currentVelocity;
 
         // Proportional
         double p = velocityKP * error;
@@ -304,13 +337,13 @@ public class DcMotorSLS {
 
         // Feed-forward
         double staticFF =
-                velocityKS * Math.signum(targetVelocity);
+                velocityKS * Math.signum(controlVelocity);
 
         double velocityFF =
-                velocityKV * targetVelocity;
+                velocityKV * controlVelocity;
 
         double accelerationFF =
-                velocityKA * targetAcceleration;
+                velocityKA * controlAcceleration;
 
         double feedforward =
                 staticFF + velocityFF + accelerationFF;
@@ -367,7 +400,39 @@ public class DcMotorSLS {
         targetVelocity = velocity;
         targetAcceleration = acceleration;
 
+        referenceVelocity = velocity;
+        referenceAcceleration = acceleration;
+        velocityProfileEnabled = false;
+
         velocityIntegral = 0.0;
+        previousVelocity = motor.getVelocity();
+        firstVelocityUpdate = true;
+
+        controlMode = ControlMode.VELOCITY;
+    }
+
+    /**
+     * Set a final velocity target using an acceleration-limited reference.
+     * Both velocity and acceleration are expressed in encoder ticks/s and
+     * ticks/s^2 respectively. The reference starts at the measured speed.
+     */
+    public void setTargetVelocityProfiled(
+            double velocity,
+            double maxAcceleration
+    ) {
+        if (maxAcceleration <= 0.0) {
+            throw new IllegalArgumentException("Maximum acceleration must be > 0");
+        }
+
+        targetVelocity = velocity;
+        targetAcceleration = 0.0;
+        referenceVelocity = motor.getVelocity();
+        referenceAcceleration = 0.0;
+        maxReferenceAcceleration = maxAcceleration;
+        velocityProfileEnabled = true;
+
+        velocityIntegral = 0.0;
+        previousVelocity = motor.getVelocity();
         firstVelocityUpdate = true;
 
         controlMode = ControlMode.VELOCITY;
@@ -438,6 +503,8 @@ public class DcMotorSLS {
     public void stop() {
 
         controlMode = ControlMode.OFF;
+        velocityProfileEnabled = false;
+        referenceAcceleration = 0.0;
 
         motor.setPower(0.0);
 
@@ -466,6 +533,20 @@ public class DcMotorSLS {
 
     public double getTargetVelocity() {
         return targetVelocity;
+    }
+
+    /** Returns the reference currently tracked by the velocity controller (ticks/s). */
+    public double getReferenceVelocity() {
+        return referenceVelocity;
+    }
+
+    /** Returns the reference acceleration currently used by kA (ticks/s^2). */
+    public double getReferenceAcceleration() {
+        return referenceAcceleration;
+    }
+
+    public boolean isVelocityProfileEnabled() {
+        return velocityProfileEnabled;
     }
 
     public double getTargetPosition() {
@@ -500,3 +581,4 @@ public class DcMotorSLS {
         return Math.max(min, Math.min(max, value));
     }
 }
+
