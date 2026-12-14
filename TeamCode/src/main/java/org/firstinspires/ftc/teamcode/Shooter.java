@@ -76,13 +76,13 @@ public class Shooter {
     public void fire()
     {
         //TODO tune servo pos
-        fireServo.setPosition(0.3);
+        fireServo.setPosition(0.2);
     }
 
     public void stopFire()
     {
         //TODO tune servo pos
-        fireServo.setPosition(0);
+        fireServo.setPosition(0.1);
     }
 
     public void spinUp() {

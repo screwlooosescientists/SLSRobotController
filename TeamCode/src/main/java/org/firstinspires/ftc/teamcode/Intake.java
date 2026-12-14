@@ -44,7 +44,7 @@ public class Intake
 
     private IntakeState currentState = IntakeState.IDLE;
 
-    private double maxSpeed = 1.0;
+    private double maxSpeed = -1.0;
 
 
     public boolean atleastOneBallOwned()
