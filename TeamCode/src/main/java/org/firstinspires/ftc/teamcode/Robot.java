@@ -42,9 +42,11 @@ public class Robot {
                 HardwareMap.leftFront,
                 HardwareMap.rightFront,
                 HardwareMap.rightBack,
-                HardwareMap.leftBack
+                HardwareMap.leftBack,
+                hardwareMap
         );
 
+        drive.Init();
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
         intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
 
