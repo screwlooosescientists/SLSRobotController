@@ -39,7 +39,7 @@ public class Shooter {
     private double kI = 0.000007;
     private double kD = 0.0;
     private double kS = 0.08;
-    private double kV = 0.00040;
+    private double kV = 0.00050;
     private double kA = 0.0;
 
     // Optional acceleration-limited reference profile.
@@ -84,13 +84,13 @@ public class Shooter {
 
     public void fire() {
         if (fireServo != null) {
-            fireServo.setPosition(0.3);
+            fireServo.setPosition(0.25);
         }
     }
 
     public void stopFire() {
         if (fireServo != null) {
-            fireServo.setPosition(0.0);
+            fireServo.setPosition(0.1);
         }
     }
 

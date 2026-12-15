@@ -101,7 +101,7 @@ public class FlywheelTuningOpMode extends LinearOpMode {
                 0.000007,    // kI
                 0.0,         // kD
                 0.08,        // kS
-                0.00040,     // kV
+                0.0005,     // kV
                 0.0,         // kA: direct baseline has no acceleration reference
                 5000.0,      // profile acceleration starting value (ticks/s^2)
                 MAX_MOTOR_POWER,
