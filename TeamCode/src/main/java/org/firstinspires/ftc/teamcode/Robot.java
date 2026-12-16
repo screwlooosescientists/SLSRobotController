@@ -37,19 +37,11 @@ public class Robot {
             com.qualcomm.robotcore.hardware.HardwareMap hardwareMap) {
 
         HardwareMap.Init(hardwareMap);
-
-        drive = new Drive(
-                HardwareMap.leftFront,
-                HardwareMap.rightFront,
-                HardwareMap.rightBack,
-                HardwareMap.leftBack,
-                hardwareMap
-        );
-
-        drive.Init();
+        drive = new Drive(hardwareMap);
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
         intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
 
+        drive.Init();
         // Start timing after initialization
         updateTimer.reset();
     }
