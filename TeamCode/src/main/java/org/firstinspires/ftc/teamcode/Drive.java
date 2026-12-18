@@ -32,7 +32,7 @@ public class Drive
                 X2,
                 follower.pose().heading()
         );
-        follower.manual(powers);
+        ManualDrive.driveOrHold(follower, powers);
         follower.update();
     }
 
