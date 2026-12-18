@@ -14,7 +14,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
+import org.firstinspires.ftc.teamcode.Data.OpmodeStorage;
 import org.firstinspires.ftc.teamcode.Data.HardwareMap;
 import org.firstinspires.ftc.teamcode.Intake;
 import org.firstinspires.ftc.teamcode.Robot;
@@ -68,6 +68,7 @@ public class Blue_2 extends LinearOpMode {
 
         Scheduler.reset();
 
+        HardwareMap.Init(hardwareMap);
         follower = Constants.create(hardwareMap);
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
         intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
@@ -80,44 +81,53 @@ public class Blue_2 extends LinearOpMode {
 
         if (isStopRequested()) return;
 
-        schedule(autoRoutine());
+        try {
+            schedule(autoRoutine());
 
-        double previousTime = getRuntime();
+            double previousTime = getRuntime();
 
-        while (opModeIsActive()) {
+            while (opModeIsActive()) {
 
-            double currentTime = getRuntime();
-            double dt = currentTime - previousTime;
-            previousTime = currentTime;
+                double currentTime = getRuntime();
+                double dt = currentTime - previousTime;
+                previousTime = currentTime;
 
-            // Update PedroPathing
-            follower.update();
+                // Update PedroPathing
+                follower.update();
 
-            // Update shooter
-            shooter.Update(dt);
-            intake.Update();
+                // Update shooter
+                shooter.Update(dt);
+                intake.Update();
 
 
-            // Execute Ivy commands
-            Scheduler.execute();
+                // Execute Ivy commands
+                Scheduler.execute();
 
-            telemetry.addData("Shooter state", shooter.getState());
-            telemetry.addData("Shooter RPM", shooter.getCurrentRPM());
+                telemetry.addData("Shooter state", shooter.getState());
+                telemetry.addData("Shooter RPM", shooter.getCurrentRPM());
 
-            telemetry.addData("Continuous firing",
-                    shooter.isContinuousFiring());
+                telemetry.addData("Continuous firing",
+                        shooter.isContinuousFiring());
 
-            telemetry.addData("Balls owned",
-                    intake.atleastOneBallOwned());
+                telemetry.addData("Balls owned",
+                        intake.atleastOneBallOwned());
 
-            telemetry.addData("X", follower.pose().x());
-            telemetry.addData("Y", follower.pose().y());
+                telemetry.addData("X", follower.pose().x());
+                telemetry.addData("Y", follower.pose().y());
 
-            telemetry.update();
+                telemetry.update();
+            }
+
+
+        } finally {
+            shooter.stopContinuousFiring();
+            Scheduler.reset();
+            OpmodeStorage.autonomousEndPose = follower.pose();
         }
-
-        shooter.stopContinuousFiring();
     }
+
+
+
 
     public Path path1() {
         return Paths.line(blue2, point1).linear(blue2, point1);

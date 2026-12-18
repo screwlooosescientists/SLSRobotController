@@ -5,6 +5,8 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.teamcode.Data.OpmodeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Drive
@@ -20,7 +22,7 @@ public class Drive
     public void Init()
     {
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(0, 0 ,0));
+        follower.setPose(OpmodeStorage.autonomousEndPose);
         follower.update();
     }
 
