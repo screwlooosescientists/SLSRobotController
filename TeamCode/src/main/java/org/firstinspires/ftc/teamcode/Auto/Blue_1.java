@@ -12,13 +12,22 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Drive;
+import org.firstinspires.ftc.teamcode.HiveAprilTagDetector;
+import org.firstinspires.ftc.teamcode.Intake;
+import org.firstinspires.ftc.teamcode.Shooter;
 
 @Autonomous(name = "Blue 1", group = "Autonomous")
 public class Blue_1 extends LinearOpMode {
 
     private Follower follower;
+    private HiveAprilTagDetector hiveDetector;
+    private Shooter shooter;
+    private Intake intake;
+    private final ElapsedTime shootTimer = new ElapsedTime();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -52,12 +61,43 @@ public class Blue_1 extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
+        org.firstinspires.ftc.teamcode.Data.HardwareMap.Init(hardwareMap);
+        hiveDetector = new HiveAprilTagDetector(hardwareMap);
+        shooter = new Shooter(
+                org.firstinspires.ftc.teamcode.Data.HardwareMap.shooterMotor,
+                org.firstinspires.ftc.teamcode.Data.HardwareMap.fireServo
+        );
+        intake = new Intake(
+                org.firstinspires.ftc.teamcode.Data.HardwareMap.intakeMotor,
+                org.firstinspires.ftc.teamcode.Data.HardwareMap.flouwerScouper,
+                org.firstinspires.ftc.teamcode.Data.HardwareMap.ballDetector
+        );
+        shootTimer.reset();
+
         waitForStart();
         schedule(autoRoutine());
 
         while (opModeIsActive()) {
             follower.update();
+            Drive.captureAutonomousEndHeading(follower.pose().heading());
             Scheduler.execute();
+
+            double shootDt = shootTimer.seconds();
+            shootTimer.reset();
+            hiveDetector.update();
+            boolean shouldShoot = hiveDetector.isHiveReady() && intake.atleastOneBallOwned();
+            if (shouldShoot) {
+                shooter.spinUp();
+                if (shooter.isReady()) {
+                    shooter.fire();
+                } else {
+                    shooter.stopFire();
+                }
+            } else {
+                shooter.stopFire();
+                shooter.pause();
+            }
+            shooter.Update(shootDt);
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());

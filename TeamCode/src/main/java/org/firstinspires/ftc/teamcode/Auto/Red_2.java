@@ -11,6 +11,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import org.firstinspires.ftc.teamcode.Drive;
 
 @Autonomous
 public class Red_2 extends OpMode {
@@ -38,6 +39,7 @@ public class Red_2 extends OpMode {
     @Override
     public void loop() {
         follower.update();
+        Drive.captureAutonomousEndHeading(follower.pose().heading());
         Scheduler.execute();
     }
 }

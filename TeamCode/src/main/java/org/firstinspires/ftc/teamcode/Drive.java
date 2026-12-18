@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class Drive
 {
     private final HardwareMap hardwareMap;
+    private static Double autonomousEndHeading;
 
     public Drive(HardwareMap hardwareMap)
     {
@@ -20,8 +21,16 @@ public class Drive
     public void Init()
     {
         follower = Constants.create(hardwareMap);
-        follower.setPose(new Pose(0, 0 ,0));
+        follower.setPose(new Pose(0, 0, autonomousEndHeading == null ? 0.0 : autonomousEndHeading));
         follower.update();
+    }
+
+    public static void captureAutonomousEndHeading(double heading) {
+        autonomousEndHeading = heading;
+    }
+
+    public static Double getAutonomousEndHeading() {
+        return autonomousEndHeading;
     }
 
     public void Update(double Y1, double X1, double X2)

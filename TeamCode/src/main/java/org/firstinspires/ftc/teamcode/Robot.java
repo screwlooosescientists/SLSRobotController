@@ -14,6 +14,8 @@ public class Robot {
     Drive drive;
     Shooter shooter;
     Intake intake;
+    public HiveAprilTagDetector hiveAprilTagDetector;
+    private boolean continuousShootingActive;
 
     // Gamepads
     Gamepad gamepad1;
@@ -40,6 +42,7 @@ public class Robot {
         drive = new Drive(hardwareMap);
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
         intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
+        hiveAprilTagDetector = new HiveAprilTagDetector(hardwareMap);
 
         drive.Init();
         // Start timing after initialization
@@ -74,7 +77,11 @@ public class Robot {
             shooter.pause();
         }
 
-        if(input.fire)
+        if (continuousShootingActive || input.continuousShoot) {
+            updateContinuousShooting(
+                    hiveAprilTagDetector != null && hiveAprilTagDetector.isHiveReady()
+            );
+        } else if(input.fire)
         {
             shooter.fire();
         }
@@ -94,7 +101,10 @@ public class Robot {
         shooter.Update(deltaTime);
 
         // ---------------- INTAKE ----------------
-        if (input.intakeOn) {
+        if (input.intakeEject) {
+            intake.eject();
+        }
+        else if (input.intakeOn) {
             intake.start();
         }
         else if (input.intakeOff) {
@@ -102,6 +112,46 @@ public class Robot {
         }
 
         intake.Update();
+    }
+
+    public void setContinuousShootingActive(boolean active) {
+        continuousShootingActive = active;
+        if (!active) {
+            shooter.stopFire();
+            shooter.pause();
+        }
+    }
+
+    public boolean isContinuousShootingActive() {
+        return continuousShootingActive;
+    }
+
+    public void updateAutonomousShooting(boolean tagReady) {
+        updateContinuousShooting(tagReady);
+        shooter.Update(deltaTime);
+        intake.Update();
+    }
+
+    public void updateAutonomousShooting(double dt, boolean tagReady) {
+        updateContinuousShooting(tagReady);
+        shooter.Update(dt);
+        intake.Update();
+    }
+
+    private void updateContinuousShooting(boolean tagReady) {
+        boolean ballHeld = intake.atleastOneBallOwned();
+        if (tagReady && ballHeld) {
+            shooter.setMaxSpeed(1.0);
+            shooter.spinUp();
+            if (shooter.isReady()) {
+                shooter.fire();
+            } else {
+                shooter.stopFire();
+            }
+        } else {
+            shooter.stopFire();
+            shooter.pause();
+        }
     }
 
     public double getDeltaTime() {

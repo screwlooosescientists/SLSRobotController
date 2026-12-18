@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Drive;
 
 @Autonomous(name = "Blue 2", group = "Autonomous")
 public class Blue_2 extends LinearOpMode {
@@ -55,6 +56,7 @@ public class Blue_2 extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            Drive.captureAutonomousEndHeading(follower.pose().heading());
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());

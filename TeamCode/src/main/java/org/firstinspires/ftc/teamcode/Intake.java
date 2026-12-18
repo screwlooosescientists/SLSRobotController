@@ -17,7 +17,8 @@ public class Intake
     private enum IntakeState
     {
         IDLE,
-        RUNNING
+        RUNNING,
+        EJECT
     }
 
     public Intake(DcMotor intakeMotor, Servo intaker, NormalizedColorSensor ballDetector)
@@ -44,12 +45,18 @@ public class Intake
 
     private IntakeState currentState = IntakeState.IDLE;
 
-    private double maxSpeed = -1.0;
+    private double maxSpeed = 1.0;
 
 
     public boolean atleastOneBallOwned()
     {
+        if (ballDetector == null) {
+            return false;
+        }
         NormalizedRGBA colors = ballDetector.getNormalizedColors();
+        if (colors == null) {
+            return false;
+        }
 
         // Convert RGB to HSV
         float[] hsv = new float[3];
@@ -91,6 +98,18 @@ public class Intake
         currentState = IntakeState.IDLE;
     }
 
+    public void eject()
+    {
+        currentState = IntakeState.EJECT;
+    }
+
+    public void stopEject()
+    {
+        if (currentState == IntakeState.EJECT) {
+            currentState = IntakeState.IDLE;
+        }
+    }
+
     public void setMaxSpeed(double speed)
     {
         maxSpeed = Math.max(0.0, Math.min(1.0, speed));
@@ -107,6 +126,10 @@ public class Intake
 
             case RUNNING:
                 intakeMotor.setPower(-maxSpeed);
+                break;
+
+            case EJECT:
+                intakeMotor.setPower(maxSpeed);
                 break;
         }
     }

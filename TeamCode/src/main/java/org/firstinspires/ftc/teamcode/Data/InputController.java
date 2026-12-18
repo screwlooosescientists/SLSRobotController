@@ -64,6 +64,8 @@ public class InputController {
 
         inputs.intakeOn = gamepad2.right_trigger > 0.5;
         inputs.intakeOff = !inputs.intakeOn && gamepad2.right_bumper;
+        inputs.intakeEject = gamepad2.cross;
+        inputs.continuousShoot = gamepad2.square;
 
         // =========================
         // UPDATE PREVIOUS BUTTONS
