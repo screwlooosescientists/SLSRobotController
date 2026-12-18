@@ -7,11 +7,6 @@ public class InputController {
     private final Gamepad gamepad1;
     private final Gamepad gamepad2;
 
-    // Previous button states (edge detection)
-    private boolean previousDpadRight;
-    private boolean previousDpadLeft;
-
-
     // Adjustable speed limits
     private double maxShooterSpeed = 1;
 
@@ -51,11 +46,11 @@ public class InputController {
 
         if(gamepad2.circle)
         {
-            inputs.flowerScouper = true;
+            inputs.flowerScooper = true;
         }
         else
         {
-            inputs.flowerScouper = false;
+            inputs.flowerScooper = false;
         }
 
         // =========================
@@ -64,13 +59,7 @@ public class InputController {
 
         inputs.intakeOn = gamepad2.right_trigger > 0.5;
         inputs.intakeOff = !inputs.intakeOn && gamepad2.right_bumper;
-
-        // =========================
-        // UPDATE PREVIOUS BUTTONS
-        // =========================
-
-        previousDpadRight = gamepad1.dpad_right;
-        previousDpadLeft = gamepad1.dpad_left;
+        inputs.ejectIntake = gamepad2.dpad_down;
 
         // =========================
         // OUTPUT VALUES

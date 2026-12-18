@@ -82,15 +82,6 @@ public class Robot {
         {
             shooter.stopFire();
         }
-        if(input.flowerScouper)
-        {
-            intake.intakerOn();
-        }
-        else
-        {
-            intake.stopintaker();
-        }
-
         shooter.Update(deltaTime);
 
         // ---------------- INTAKE ----------------
@@ -99,8 +90,18 @@ public class Robot {
         }
         else if (input.intakeOff) {
             intake.stop();
+        } else if (input.ejectIntake) {
+            intake.eject();
         }
 
+        if(input.flowerScooper)
+        {
+            intake.EnableFlowerScooper();
+        }
+        else
+        {
+            intake.DisableFlowerScooper();
+        }
         intake.Update();
     }
 

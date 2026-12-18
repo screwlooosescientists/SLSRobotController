@@ -18,6 +18,7 @@ public class InputState {
     // Intake
     public boolean intakeOn;
     public boolean intakeOff;
-    public boolean flowerScouper;
+    public boolean ejectIntake;
+    public boolean flowerScooper;
 
    }

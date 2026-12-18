@@ -9,15 +9,16 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class Intake
 {
-    private DcMotor intakeMotor;
-    private NormalizedColorSensor ballDetector;
-    private  Servo flowerScouper;
+    private final DcMotor intakeMotor;
+    private final NormalizedColorSensor ballDetector;
+    private final  Servo flowerScouper;
     public boolean FlowerState;
 
     private enum IntakeState
     {
         IDLE,
-        RUNNING
+        RUNNING,
+        Ejecting
     }
 
     public Intake(DcMotor intakeMotor, Servo intaker, NormalizedColorSensor ballDetector)
@@ -28,14 +29,14 @@ public class Intake
         this.ballDetector = ballDetector;
     }
 
-    public void intakerOn()
+    public void EnableFlowerScooper()
     {
         //TODO tune servo pos
         flowerScouper.setPosition(1);
         FlowerState = true;
     }
 
-    public void stopintaker()
+    public void DisableFlowerScooper()
     {
         //TODO tune servo pos
         flowerScouper.setPosition(0);
@@ -59,7 +60,7 @@ public class Intake
         float saturation = hsv[1];
         float value = hsv[2];
 
-        // Check whether the detected colour is yellow
+        // Check whether the detected color is yellow
         return hue >= 60 && hue <= 120 &&
                 saturation >= 0.35f &&
                 value >= 0;
@@ -91,6 +92,11 @@ public class Intake
         currentState = IntakeState.IDLE;
     }
 
+    public void eject()
+    {
+        currentState = IntakeState.Ejecting;
+    }
+
     public void setMaxSpeed(double speed)
     {
         maxSpeed = Math.max(0.0, Math.min(1.0, speed));
@@ -107,6 +113,10 @@ public class Intake
 
             case RUNNING:
                 intakeMotor.setPower(-maxSpeed);
+                break;
+
+            case Ejecting:
+                intakeMotor.setPower(maxSpeed);
                 break;
         }
     }
