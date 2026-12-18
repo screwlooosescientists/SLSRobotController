@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class Intake
 {
@@ -13,6 +14,14 @@ public class Intake
     private final NormalizedColorSensor ballDetector;
     private final  Servo flowerScouper;
     public boolean FlowerState;
+    private boolean ballOwned = false;
+
+    // False-state debounce
+    private final ElapsedTime noBallTimer = new ElapsedTime();
+    private boolean noBallTimerRunning = false;
+
+    //TODO tune this to work reliably
+    private static final double NO_BALL_DEBOUNCE_SECONDS = 1;
 
     private enum IntakeState
     {
@@ -48,11 +57,13 @@ public class Intake
     private double maxSpeed = -1.0;
 
 
-    public boolean atleastOneBallOwned()
-    {
+    public boolean atleastOneBallOwned() {
+        return ballOwned;
+    }
+
+    private boolean detectBall() {
         NormalizedRGBA colors = ballDetector.getNormalizedColors();
 
-        // Convert RGB to HSV
         float[] hsv = new float[3];
         Color.colorToHSV(colors.toColor(), hsv);
 
@@ -60,10 +71,9 @@ public class Intake
         float saturation = hsv[1];
         float value = hsv[2];
 
-        // Check whether the detected color is yellow
-        return hue >= 60 && hue <= 120 &&
+        return hue >= 45 && hue <= 75 &&
                 saturation >= 0.35f &&
-                value >= 0;
+                value >= 0.1f;
     }
 
     public float[] getDetectorHSV()
@@ -105,6 +115,32 @@ public class Intake
     // State machine
     public void Update()
     {
+
+        boolean detected = detectBall();
+
+        if (detected) {
+
+            // Ball detected: immediately confirm ownership
+            ballOwned = true;
+
+            // Cancel any ongoing false-state debounce
+            noBallTimerRunning = false;
+
+        } else if (ballOwned) {
+
+            // No ball detected: start debounce timer
+            if (!noBallTimerRunning) {
+                noBallTimer.reset();
+                noBallTimerRunning = true;
+            }
+
+            // Only report empty after continuous false detection
+            if (noBallTimer.seconds() >= NO_BALL_DEBOUNCE_SECONDS) {
+                ballOwned = false;
+                noBallTimerRunning = false;
+            }
+        }
+
         switch (currentState)
         {
             case IDLE:

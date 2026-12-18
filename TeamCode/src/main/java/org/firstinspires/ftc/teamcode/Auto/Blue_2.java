@@ -8,17 +8,25 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Data.HardwareMap;
+import org.firstinspires.ftc.teamcode.Intake;
+import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.Shooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Blue 2", group = "Autonomous")
 public class Blue_2 extends LinearOpMode {
 
     private Follower follower;
+    private  Intake intake;
+    private Shooter shooter;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -33,7 +41,22 @@ public class Blue_2 extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                //start spinning up the shooter
+                instant(() -> shooter.spinUp()),
+
+                // Drive to the shooting position
                 follow(follower, path1()),
+
+                // Start the shooter
+                instant(() -> shooter.startContinuousFiring()),
+
+                // Wait until the sensor detects no more balls
+                waitUntil(() -> !intake.atleastOneBallOwned()),
+
+                // Stop the shooter
+                instant(() -> shooter.stopContinuousFiring()),
+
+                // Continue autonomous
                 follow(follower, path2()),
                 follow(follower, path3()),
                 follow(follower, path4())
@@ -42,29 +65,58 @@ public class Blue_2 extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+
         Scheduler.reset();
+
         follower = Constants.create(hardwareMap);
+        shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
+        intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
+        // Initialize shooter and intake here using your existing setup.
+
         follower.setPose(blue2);
         follower.update();
 
         waitForStart();
+
+        if (isStopRequested()) return;
+
         schedule(autoRoutine());
 
+        double previousTime = getRuntime();
+
         while (opModeIsActive()) {
+
+            double currentTime = getRuntime();
+            double dt = currentTime - previousTime;
+            previousTime = currentTime;
+
+            // Update PedroPathing
             follower.update();
+
+            // Update shooter
+            shooter.Update(dt);
+            intake.Update();
+
+
+            // Execute Ivy commands
             Scheduler.execute();
 
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
+            telemetry.addData("Shooter state", shooter.getState());
+            telemetry.addData("Shooter RPM", shooter.getCurrentRPM());
 
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
+            telemetry.addData("Continuous firing",
+                    shooter.isContinuousFiring());
+
+            telemetry.addData("Balls owned",
+                    intake.atleastOneBallOwned());
+
+            telemetry.addData("X", follower.pose().x());
+            telemetry.addData("Y", follower.pose().y());
 
             telemetry.update();
         }
+
+        shooter.stopContinuousFiring();
     }
 
     public Path path1() {
