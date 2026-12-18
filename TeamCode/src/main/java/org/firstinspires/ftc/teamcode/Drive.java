@@ -1,36 +1,39 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Drive
 {
-    private DcMotor leftfront = null;
-    private DcMotor rightfront = null;
-    private DcMotor rightback = null;
-    private DcMotor leftback = null;
+    private final HardwareMap hardwareMap;
 
-
-    public Drive(DcMotor leftfront, DcMotor rightfront, DcMotor rightback, DcMotor leftback)
+    public Drive(HardwareMap hardwareMap)
     {
-        this.leftfront = leftfront;
-        this.leftback = leftback;
-        this.rightfront = rightfront;
-        this.rightback = rightback;
+        this.hardwareMap = hardwareMap;
     }
 
-    public void drive(double Y1, double X1, double X2)
+    private Follower follower;
+    public void Init()
     {
-        /// TODO check front side of robot
-        double LeftFront = (Y1 + X1 + X2);
-        double LeftBack = (Y1 - X1 + X2);
-        double RightFront = (Y1 - X1 - X2);
-        double RightBack = (Y1 + X1 - X2);
-
-        leftfront.setPower(LeftFront);
-        rightfront.setPower(RightFront);
-        rightback.setPower(RightBack);
-        leftback.setPower(LeftBack);
+        follower = Constants.create(hardwareMap);
+        follower.setPose(new Pose(0, 0 ,0));
+        follower.update();
     }
 
+    public void Update(double Y1, double X1, double X2)
+    {
+        DrivePowers powers = ManualDrive.fieldCentric(
+                Y1,
+                X1,
+                X2,
+                follower.pose().heading()
+        );
+        follower.manual(powers);
+        follower.update();
+    }
 
 }

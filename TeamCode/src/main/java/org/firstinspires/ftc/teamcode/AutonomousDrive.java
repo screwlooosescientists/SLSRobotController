@@ -1,9 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
+
 import static org.firstinspires.ftc.teamcode.AutonomousDrive.*;
 import static org.firstinspires.ftc.teamcode.Data.AutonomousConfiguration.MAX_AUTO_SPEED;
 import static org.firstinspires.ftc.teamcode.Data.AutonomousConfiguration.TicksPerRev;
+
+import org.firstinspires.ftc.teamcode.SLS_Classes.DcMotorSLS;
 
 public class AutonomousDrive {
 
@@ -11,15 +15,16 @@ public class AutonomousDrive {
     private DcMotor frontRightDrive = null;  //  Used to control the right front drive wheel
     private DcMotor backLeftDrive = null;  //  Used to control the left back drive wheel
     private DcMotor backRightDrive = null;
+    private DcMotor intakeMotor;
+    private DcMotor outtakeMotor;
+    private Servo fireServo;
 
-    public AutonomousDrive(DcMotor fR, DcMotor fL, DcMotor bR, DcMotor bL)
-    {
-        this.frontRightDrive = fR;
-        this.backLeftDrive = bL;
-        this.backRightDrive = bR;
-        this.frontLeftDrive = fL;
+    AutonomousDrive(DcMotor leftback, DcMotor leftfront, DcMotor rightback, DcMotor rightfront){
+        frontLeftDrive = leftfront;
+        frontRightDrive = rightfront;
+        backLeftDrive = leftback;
+        backRightDrive = rightback;
     }
-
     //double LeftFront = -(Y1 - X1 + X2);
     // double LeftBack = -(Y1 + X1 + X2);
     //double RightFront = -(-Y1 - X1 + X2);
@@ -36,10 +41,10 @@ public class AutonomousDrive {
         backLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        frontLeftDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
+        frontLeftDrive.setTargetPosition((int)(rotations * TicksPerRev));
         frontRightDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
         backLeftDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
-        backRightDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
+        backRightDrive.setTargetPosition((int)(rotations * TicksPerRev));
 
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -75,9 +80,9 @@ public class AutonomousDrive {
         backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         frontLeftDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
-        frontRightDrive.setTargetPosition((int)(rotations * TicksPerRev));
+        frontRightDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
         backLeftDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
-        backRightDrive.setTargetPosition((int)(rotations * TicksPerRev));
+        backRightDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
 
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -113,9 +118,9 @@ public class AutonomousDrive {
         backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         frontLeftDrive.setTargetPosition((int)(rotations * TicksPerRev));
-        frontRightDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
+        frontRightDrive.setTargetPosition((int)(rotations * TicksPerRev));
         backLeftDrive.setTargetPosition((int)(rotations * TicksPerRev));
-        backRightDrive.setTargetPosition(-(int)(rotations * TicksPerRev));
+        backRightDrive.setTargetPosition((int)(rotations * TicksPerRev));
 
         frontLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -145,7 +150,7 @@ public class AutonomousDrive {
 
     }
 
-    public void Turn(double rotations)
+    public void TurnLeft(double rotations)
     {
         frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -184,4 +189,18 @@ public class AutonomousDrive {
 
 
     }
+
+    public void Shoot(double rotations)
+    {
+        outtakeMotor.setPower(MAX_AUTO_SPEED);
+
+        while (outtakeMotor.isBusy());
+        {
+
+        }
+        outtakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        outtakeMotor.setPower(0);
+    }
+
 }

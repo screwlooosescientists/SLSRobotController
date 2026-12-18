@@ -2,45 +2,28 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name="Teleop", group="Decode")
+@TeleOp(name = "Teleop", group = "BioBuzz")
 public class MainTeleop extends LinearOpMode {
-
-    private DcMotor leftfront = null;
-    private DcMotor rightfront = null;
-    private DcMotor rightback = null;
-    private DcMotor leftback = null;
-    private Drive drive = null;
-
-    //vars
-    int stage = 0;
-    boolean leftbumbperIsPressed;
 
     @Override
     public void runOpMode() throws InterruptedException {
+
+        Robot robot = new Robot(gamepad1, gamepad2);
+        robot.Initialize(hardwareMap);
         telemetry.addData("Status", "Initialized");
         telemetry.update();
-
-        leftfront = hardwareMap.get(DcMotor.class, "left_front");
-        rightfront = hardwareMap.get(DcMotor.class, "right_front");
-        rightback = hardwareMap.get(DcMotor.class, "right_back");
-        leftback = hardwareMap.get(DcMotor.class, "left_back");
-        leftfront.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightfront.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightback.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        drive = new Drive(leftfront, rightfront, rightback, leftback);
-
         waitForStart();
-        while (opModeIsActive()) {
-            double Powerleft_stick_y = -gamepad1.left_stick_y;
-            double Powerleft_stick_x = gamepad1.left_stick_x;
-            double Powerright_stick_x = gamepad1.right_stick_x;
 
-            drive.drive(Powerleft_stick_y, Powerleft_stick_x, Powerright_stick_x);
+        // Main robot loop
+        while (opModeIsActive()) {
+            robot.Update();
+
+            //shooter telemetry
+            telemetry.addData("Target RPM", robot.shooter.getTargetRPM());
+            telemetry.addData("Measured RPM", robot.shooter.getCurrentRPM());
+            telemetry.addData("Shooter state", robot.shooter.getState());
+            telemetry.addData("Ball is in possession: ", robot.intake.atleastOneBallOwned());
             telemetry.update();
         }
     }
