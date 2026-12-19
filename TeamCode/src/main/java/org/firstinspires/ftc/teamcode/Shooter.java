@@ -17,11 +17,11 @@ public class Shooter {
     // Must match the encoder used by DcMotorEx.getVelocity().
     private static final double TICKS_PER_REV = 28.0;
 
-    private double targetRPM = 2600.0;
+    private double targetRPM = 2550;
     private double maxSpeed = 1.0;
 
     // Same READY requirement as the production shooter.
-    private static final double READY_TOLERANCE_RPM = 50.0;
+    private static final double READY_TOLERANCE_RPM = 100;
     private static final double READY_STABLE_TIME = 0.2;
 
     private double readyTimer = 0.0;
@@ -41,7 +41,7 @@ public class Shooter {
 
     private double firingTimer = 0.0;
 
-    private static final double FIRE_DURATION = 0.25;
+    private static final double FIRE_DURATION = 0.5;
     private static final double FIRE_INTERVAL = 0.25;
 
     // Default velocity-controller parameters.

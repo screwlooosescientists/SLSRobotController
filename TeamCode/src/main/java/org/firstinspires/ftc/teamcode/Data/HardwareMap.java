@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.SLS_Classes.DcMotorSLS;
 
 public class HardwareMap {
@@ -32,6 +34,8 @@ public class HardwareMap {
     public static NormalizedColorSensor ballDetector;
     public static Servo flouwerScouper;
 
+    //Vision
+    public static WebcamName cam;
 
     /**
      * Initializes all robot hardware.
@@ -73,5 +77,11 @@ public class HardwareMap {
         intakeMotor = hardwareMap.get(DcMotor.class, "IntakeMotor");
         ballDetector = hardwareMap.get(NormalizedColorSensor.class, "ballDetector");
         flouwerScouper = hardwareMap.get(Servo.class, "flouwerServo");
+
+        // =========================
+        // VISION
+        // =========================
+
+        cam = hardwareMap.get(WebcamName.class, "Webcam 1");
     }
 }

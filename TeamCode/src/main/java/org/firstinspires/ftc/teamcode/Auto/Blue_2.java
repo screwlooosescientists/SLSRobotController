@@ -48,10 +48,12 @@ public class Blue_2 extends LinearOpMode {
                 follow(follower, path1()),
 
                 // Start the shooter
+                instant(() -> intake.start()),
                 instant(() -> shooter.startContinuousFiring()),
 
                 // Wait until the sensor detects no more balls
                 waitUntil(() -> !intake.atleastOneBallOwned()),
+                instant(() -> intake.start()),
 
                 // Stop the shooter
                 instant(() -> shooter.stopContinuousFiring()),

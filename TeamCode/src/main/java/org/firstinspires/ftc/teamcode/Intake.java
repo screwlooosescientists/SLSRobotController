@@ -21,7 +21,7 @@ public class Intake
     private boolean noBallTimerRunning = false;
 
     //TODO tune this to work reliably
-    private static final double NO_BALL_DEBOUNCE_SECONDS = 1;
+    private static final double NO_BALL_DEBOUNCE_SECONDS = 1.5;
 
     private enum IntakeState
     {
@@ -71,9 +71,9 @@ public class Intake
         float saturation = hsv[1];
         float value = hsv[2];
 
-        return hue >= 45 && hue <= 75 &&
-                saturation >= 0.35f &&
-                value >= 0.1f;
+        return hue >= 10 && hue <= 140 &&
+                saturation >= 0f &&
+                value >= 0f;
     }
 
     public float[] getDetectorHSV()

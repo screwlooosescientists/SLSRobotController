@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Data.HardwareMap;
 import org.firstinspires.ftc.teamcode.Data.InputController;
 import org.firstinspires.ftc.teamcode.Data.InputState;
+import org.firstinspires.ftc.teamcode.SLS_Classes.AprilTagVisionSLS;
 
 public class Robot {
 
@@ -14,6 +15,7 @@ public class Robot {
     Drive drive;
     Shooter shooter;
     Intake intake;
+    AprilTagVisionSLS visionSLS;
 
     // Gamepads
     Gamepad gamepad1;
@@ -40,6 +42,7 @@ public class Robot {
         drive = new Drive(hardwareMap);
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
         intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);
+        visionSLS = new AprilTagVisionSLS(HardwareMap.cam);
 
         drive.Init();
         // Start timing after initialization
