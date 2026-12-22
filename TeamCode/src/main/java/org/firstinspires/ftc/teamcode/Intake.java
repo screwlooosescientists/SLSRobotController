@@ -48,7 +48,7 @@ public class Intake
     public void DisableFlowerScooper()
     {
         //TODO tune servo pos
-        flowerScouper.setPosition(0);
+        flowerScouper.setPosition(-0.3);
         FlowerState = false;
     }
 

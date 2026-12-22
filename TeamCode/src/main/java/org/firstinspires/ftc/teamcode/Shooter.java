@@ -17,11 +17,11 @@ public class Shooter {
     // Must match the encoder used by DcMotorEx.getVelocity().
     private static final double TICKS_PER_REV = 28.0;
 
-    private double targetRPM = 2550;
+    private double targetRPM = 2700.0;
     private double maxSpeed = 1.0;
 
     // Same READY requirement as the production shooter.
-    private static final double READY_TOLERANCE_RPM = 100;
+    private static final double READY_TOLERANCE_RPM = 50.0;
     private static final double READY_STABLE_TIME = 0.2;
 
     private double readyTimer = 0.0;
@@ -34,22 +34,12 @@ public class Shooter {
 
     private ShooterState currentState = ShooterState.IDLE;
 
-    //Autonomous variables
-    // Continuous firing control
-    private boolean continuousFiring = false;
-    private boolean isFiring = false;
-
-    private double firingTimer = 0.0;
-
-    private static final double FIRE_DURATION = 0.5;
-    private static final double FIRE_INTERVAL = 0.25;
-
     // Default velocity-controller parameters.
     private double kP = 0.00007;
     private double kI = 0.000007;
     private double kD = 0.0;
     private double kS = 0.08;
-    private double kV = 0.00050;
+    private double kV = 0.00040;
     private double kA = 0.0;
 
     // Optional acceleration-limited reference profile.
@@ -94,13 +84,13 @@ public class Shooter {
 
     public void fire() {
         if (fireServo != null) {
-            fireServo.setPosition(0.25);
+            fireServo.setPosition(0.2);
         }
     }
 
     public void stopFire() {
         if (fireServo != null) {
-            fireServo.setPosition(0.1);
+            fireServo.setPosition(-0.1);
         }
     }
 
@@ -127,7 +117,6 @@ public class Shooter {
     }
 
     public void pause() {
-        stopContinuousFiring();
         currentState = ShooterState.IDLE;
         readyTimer = 0.0;
         outtakeMotor.stop();
@@ -188,74 +177,6 @@ public class Shooter {
         applyControllerConfiguration();
     }
 
-    //--------------------------------------------------
-    // AUTONOMOUS METHODS
-    //--------------------------------------------------
-
-    /**
-     * Starts continuous firing.
-     * Fires whenever the flywheel is READY.
-     */
-    public void startContinuousFiring() {
-        if (fireServo == null) return;
-
-        continuousFiring = true;
-        isFiring = false;
-
-        // Allow the first shot immediately when READY.
-        firingTimer = FIRE_INTERVAL;
-    }
-
-    /**
-     * Stops continuous firing and retracts the firing servo.
-     */
-    public void stopContinuousFiring() {
-        continuousFiring = false;
-        isFiring = false;
-        firingTimer = 0.0;
-
-        stopFire();
-    }
-
-    /**
-     * Updates the continuous firing mechanism.
-     */
-    private void updateContinuousFiring(double dt) {
-
-        if (!continuousFiring || fireServo == null) {
-            return;
-        }
-
-        firingTimer += dt;
-
-        // Currently extending the firing mechanism.
-        if (isFiring) {
-
-            if (firingTimer >= FIRE_DURATION) {
-                stopFire();
-
-                isFiring = false;
-                firingTimer = 0.0;
-            }
-
-            return;
-        }
-
-        // Only fire when the flywheel is ready.
-        if (currentState == ShooterState.READY &&
-                firingTimer >= FIRE_INTERVAL) {
-
-            fire();
-
-            isFiring = true;
-            firingTimer = 0.0;
-        }
-    }
-
-    public boolean isContinuousFiring() {
-        return continuousFiring;
-    }
-
     // --------------------------------------------------
     // UPDATE / STATE MACHINE
     // --------------------------------------------------
@@ -281,8 +202,6 @@ public class Shooter {
                 checkVelocity();
                 break;
         }
-
-        updateContinuousFiring(dt);
     }
 
     private void checkReady(double dt) {
