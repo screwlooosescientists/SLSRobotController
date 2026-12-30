@@ -39,6 +39,13 @@ public class Robot {
             com.qualcomm.robotcore.hardware.HardwareMap hardwareMap) {
 
         HardwareMap.Init(hardwareMap);
+
+        // Configure battery voltage compensation
+        HardwareMap.shooterMotor.setVoltageCompensation(
+                HardwareMap.battery::getVoltage,
+                12.0
+        );
+
         drive = new Drive(hardwareMap);
         shooter = new Shooter(HardwareMap.shooterMotor, HardwareMap.fireServo);
         intake = new Intake(HardwareMap.intakeMotor, HardwareMap.flouwerScouper, HardwareMap.ballDetector);

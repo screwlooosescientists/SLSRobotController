@@ -13,8 +13,6 @@ public class InputState {
     public double maxShooterSpeed;
     public boolean fire;
 
-
-
     // Intake
     public boolean intakeOn;
     public boolean intakeOff;

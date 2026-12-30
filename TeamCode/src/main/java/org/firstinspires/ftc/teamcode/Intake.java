@@ -71,7 +71,7 @@ public class Intake
         float saturation = hsv[1];
         float value = hsv[2];
 
-        return hue >= 10 && hue <= 140 &&
+        return hue >= 1 && hue <= 160 &&
                 saturation >= 0f &&
                 value >= 0f;
     }

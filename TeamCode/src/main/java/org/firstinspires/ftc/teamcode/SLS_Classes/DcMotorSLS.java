@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.SLS_Classes;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -44,6 +45,12 @@ public class DcMotorSLS {
     // --------------------------------------------------
 
     private double maxPower = 1.0;
+
+    private DoubleSupplier batteryVoltageSource;
+    private double nominalVoltage = 12.0;
+
+    private static final double MIN_VOLTAGE_SCALE = 0.85;
+    private static final double MAX_VOLTAGE_SCALE = 1.20;
 
     // --------------------------------------------------
     // POSITION PIDF
@@ -345,8 +352,13 @@ public class DcMotorSLS {
         double accelerationFF =
                 velocityKA * controlAcceleration;
 
+        // Keep feedforward in the same nominal-voltage units as the PID terms.
         double feedforward =
                 staticFF + velocityFF + accelerationFF;
+
+        // Read battery voltage once per update so the output and anti-windup
+        // calculations use the same compensation factor.
+        double voltageCompensation = getVoltageCompensation();
 
         // Integral candidate
         double integralCandidate =
@@ -354,9 +366,12 @@ public class DcMotorSLS {
 
         double i = velocityKI * integralCandidate;
 
-        double output = p + i + d + feedforward;
+        // Compensate the complete PIDF output, not just feedforward.
+        double output =
+                (p + i + d + feedforward) * voltageCompensation;
 
-        // Anti-windup
+        // Anti-windup must check the compensated output because that is the
+        // value that will actually be sent to the motor (before clamping).
         boolean saturatedHigh = output > maxPower;
         boolean saturatedLow = output < -maxPower;
 
@@ -367,15 +382,41 @@ public class DcMotorSLS {
             velocityIntegral = integralCandidate;
         }
 
-        // Recalculate output
+        // Recalculate output using the accepted integral value.
         i = velocityKI * velocityIntegral;
 
-        output = p + i + d + feedforward;
+        output =
+                (p + i + d + feedforward) * voltageCompensation;
 
         motor.setPower(clamp(output, -maxPower, maxPower));
 
         previousVelocity = currentVelocity;
         firstVelocityUpdate = false;
+    }
+
+    /**
+     *
+     * @param voltageSource The object of the battery voltage
+     * @param nominalVoltage The norminal voltage of the battery
+     */
+    public void setVoltageCompensation(
+            DoubleSupplier voltageSource,
+            double nominalVoltage
+    ) {
+        if (voltageSource == null) {
+            throw new IllegalArgumentException(
+                    "Battery voltage source cannot be null."
+            );
+        }
+
+        if (!Double.isFinite(nominalVoltage) || nominalVoltage <= 0.0) {
+            throw new IllegalArgumentException(
+                    "Nominal voltage must be positive."
+            );
+        }
+
+        this.batteryVoltageSource = voltageSource;
+        this.nominalVoltage = nominalVoltage;
     }
 
     /**
@@ -573,6 +614,29 @@ public class DcMotorSLS {
     // UTILITY
     // --------------------------------------------------
 
+    public double getVoltageCompensation() {
+
+        if (batteryVoltageSource == null) {
+            return 1.0;
+        }
+
+        double batteryVoltage = batteryVoltageSource.getAsDouble();
+
+        // Protect against invalid voltage readings
+        if (!Double.isFinite(batteryVoltage) || batteryVoltage <= 0.0) {
+            return 1.0;
+        }
+
+        double compensation = nominalVoltage / batteryVoltage;
+
+        // Prevent excessive compensation
+        return clamp(
+                compensation,
+                MIN_VOLTAGE_SCALE,
+                MAX_VOLTAGE_SCALE
+        );
+    }
+
     private double clamp(
             double value,
             double min,
@@ -581,4 +645,5 @@ public class DcMotorSLS {
         return Math.max(min, Math.min(max, value));
     }
 }
+
 

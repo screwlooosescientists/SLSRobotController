@@ -22,7 +22,8 @@ public class Drive
     public void Init()
     {
         follower = Constants.create(hardwareMap);
-        follower.setPose(OpmodeStorage.autonomousEndPose);
+        Pose endPose = OpmodeStorage.autonomousEndPose;
+        follower.setPose(new Pose(endPose.x(), endPose.y(), endPose.heading() + 180));
         follower.update();
     }
 

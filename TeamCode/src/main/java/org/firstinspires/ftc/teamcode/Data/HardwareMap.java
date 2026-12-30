@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -18,6 +19,9 @@ public class HardwareMap {
 
     // FTC hardware map reference
     private static com.qualcomm.robotcore.hardware.HardwareMap hardwareMap;
+
+    //Voltage Sensor
+    public static VoltageSensor battery;
 
     // Drivetrain
     public static DcMotor leftFront;
@@ -44,6 +48,13 @@ public class HardwareMap {
             com.qualcomm.robotcore.hardware.HardwareMap map) {
 
         hardwareMap = map;
+
+        // =========================
+        // Voltage sensor
+        // =========================
+
+        battery =
+                hardwareMap.voltageSensor.iterator().next();
 
         // =========================
         // DRIVETRAIN
